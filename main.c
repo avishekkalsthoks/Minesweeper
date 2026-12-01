@@ -19,19 +19,19 @@ void clear(ui32 color){
 int main(void) {
     Pos locl[SIZE_LOC];
     int game_over = 0;
-    for (int q = 0; q<=SIZE_LOC;q++){
+    for (int q = 0; q<SIZE_LOC;q++){
         locl[q].x = -1;
         locl[q].y = -1;
     }
     Pos locr[SIZE_LOC];
-    for (int q = 0; q<=SIZE_LOC;q++){
+    for (int q = 0; q<SIZE_LOC;q++){
         locr[q].x = -1;
         locr[q].y = -1;
     }
     int ol=0;
     int or=0;
     srand(time(NULL));
-    int click;
+    int click = 0;
     Pos mines[SIZE];
     coords(mines);   
     SDL_Window *window;
@@ -80,6 +80,7 @@ int main(void) {
     Pos l = {-1,-1};
     Pos r = {-1,-1};
 		while(SDL_PollEvent(&event)){
+            
 			if(event.type == SDL_EVENT_QUIT){
 				is_running = 0;
 				} 
@@ -94,7 +95,9 @@ int main(void) {
                 if (event.button.button == SDL_BUTTON_RIGHT){
                     r.x = (int)(event.button.x/60)-1;
                     r.y = (int)(event.button.y/60)-2;
-                    
+                    if (game_over){
+                        click = 1;
+                    }
                 }
             }
 			 }
@@ -102,20 +105,26 @@ int main(void) {
     clear(0x575757);
     // Below this all the graphics thing are done
     
-    if (l.x >=0 && l.y >=0){
-        if (!in_list_or_not(l.x,l.y,locr,SIZE_LOC)){
-        locl[ol].x = l.x; 
-        locl[ol].y= l.y;
-        ol++;}
+   if (l.x >= 0 && l.y >= 0) {
+    if (!in_list_or_not(l.x,l.y,locr,SIZE_LOC) &&
+        !in_list_or_not(l.x,l.y,locl,SIZE_LOC) &&
+        ol < SIZE_LOC) {
+
+        locl[ol].x = l.x;
+        locl[ol].y = l.y;
+        ol++;
     }
+}
     if (r.x >=0 && r.y >= 0){
         if (in_list_or_not(r.x,r.y,locr,SIZE_LOC)){
         removee(r.x,r.y,locr,SIZE_LOC);
         }else{
         if (!in_list_or_not(r.x,r.y,locl,SIZE_LOC)){
-        locr[or].x = r.x; 
-        locr[or].y= r.y;}
+            locr[or].x = r.x; 
+        locr[or].y= r.y;
         or++;}
+        
+    }
     }
     
     // Borders setup
@@ -142,16 +151,17 @@ int main(void) {
     score_board(120,10,framebuffer,flag);
     int i = 0;
     int k =0;
-    while (i!=ol+1){
+    while (i!=ol){
         if (!in_list_or_not(locl[i].x,locl[i].y,mines,SIZE)){
             dig_at(locl[i].x,locl[i].y,framebuffer,mines,SIZE);}
         else {
             draw_mine(locl[i].x,locl[i].y,framebuffer);
             game_over = 1;
+            
         }
         i++;
     }
-    while (k!=or+1){
+    while (k!=or){
             flag_at(locr[k].x,locr[k].y,framebuffer);
         k++;
     }
@@ -159,19 +169,24 @@ int main(void) {
 }else {
     clear(0x575757);
     game_over_msg(framebuffer);
+    
     if (click){
-    for (int q = 0; q<=SIZE_LOC;q++){
+   
+
+    for (int q = 0; q<SIZE_LOC;q++){
         locl[q].x = -1;
         locl[q].y = -1;
-    }
-    for (int q = 0; q<=SIZE_LOC;q++){
         locr[q].x = -1;
         locr[q].y = -1;
     }
+
+    ol = 0;
+    or = 0;
     click = 0;
     game_over = 0;
     coords(mines);  
 }
+   
 
 }
     // Above this all the graphics thing are done 

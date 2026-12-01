@@ -33,6 +33,8 @@ Mines are placed randomly across the grid, and the player must pinpoint their lo
 ```bash 
 ./minesweeper
 ```
+## Running the Program
+For windows install the minesweep.exe for linux install the minesweeper and run.
 ## How to Play
 * **Dig** (Left Click) on any square to find hint about the surrounding squares.
 * **Flag** (Right Click) any suspicious square 
